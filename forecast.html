@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Pipeline Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: #f0f1ff;
+        }
+        
+        .upload-section.dragover {
+            background: #e8e9ff;
+            border-color: #764ba2;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .filters {
+            margin: 30px 0;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .filter-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .results-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .results-card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .summary-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .summary-item h4 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .summary-item .amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .copy-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .copy-section h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .copy-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 15px;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        
+        .copy-btn {
+            background: #4caf50;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #45a049;
+        }
+        
+        .comments-section {
+            margin-top: 20px;
+        }
+        
+        .comments-section h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .comment-list {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .success {
+            background: #dfd;
+            color: #363;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .debug {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 12px;
+            font-family: monospace;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Sales Pipeline Analyzer</h1>
+            <p>Upload your sales report and get automated quarterly analysis</p>
+        </div>
+        
+        <div class="content">
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📁</div>
+                <h3>Drop your Excel/CSV file here</h3>
+                <p style="margin: 15px 0; color: #666;">or</p>
+                <label for="fileInput" class="upload-btn">Choose File</label>
+                <input type="file" id="fileInput" accept=".xls,.xlsx,.csv">
+                <p style="margin-top: 20px; font-size: 14px; color: #999;">Supported formats: XLS, XLSX, CSV</p>
+            </div>
+            
+            <div class="success" id="success"></div>
+            <div class="error" id="error"></div>
+            <div class="debug" id="debug"></div>
+            
+            <div class="filters" id="filters" style="display: none;">
+                <div class="filter-group">
+                    <label>Sales Rep</label>
+                    <select id="repFilter">
+                        <option value="">Select Rep</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Quarter</label>
+                    <select id="quarterFilter">
+                        <option value="">Select Quarter</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Month</label>
+                    <select id="monthFilter">
+                        <option value="">Select Month</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing your report...</p>
+            </div>
+            
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        let salesData = [];
+        
+        const uploadSection = document.getElementById('uploadSection');
+        const fileInput = document.getElementById('fileInput');
+        const filters = document.getElementById('filters');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const success = document.getElementById('success');
+        const debug = document.getElementById('debug');
+        const results = document.getElementById('results');
+        const repFilter = document.getElementById('repFilter');
+        const quarterFilter = document.getElementById('quarterFilter');
+        const monthFilter = document.getElementById('monthFilter');
+        
+        function showDebug(message) {
+            debug.style.display = 'block';
+            debug.innerHTML += message + '<br>';
+            console.log(message);
+        }
+        
+        function showError(message) {
+            error.style.display = 'block';
+            error.textContent = message;
+            console.error(message);
+        }
+        
+        function showSuccess(message) {
+            success.style.display = 'block';
+            success.textContent = message;
+            setTimeout(() => {
+                success.style.display = 'none';
+            }, 3000);
+        }
+        
+        if (typeof XLSX === 'undefined') {
+            showError('XLSX library failed to load. Please check your internet connection and refresh the page.');
+        }
+        
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+        
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+        
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                processFile(file);
+            }
+        });
+        
+        uploadSection.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'LABEL') {
+                fileInput.click();
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                processFile(file);
+            }
+        });
+        
+        function excelDateToJSDate(serial) {
+            if (typeof serial === 'number') {
+                const utc_days = Math.floor(serial - 25569);
+                const utc_value = utc_days * 86400;
+                const date_info = new Date(utc_value * 1000);
+                return new Date(date_info.getFullYear(), date_info.getMonth(), date_info.getDate());
+            }
+            return null;
+        }
+        
+        function processFile(file) {
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            success.style.display = 'none';
+            results.style.display = 'none';
+            debug.innerHTML = '';
+            debug.style.display = 'block';
+            
+            showDebug('Starting file processing...');
+            
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                try {
+                    showDebug('File loaded into memory');
+                    
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                    showDebug('Workbook parsed. Sheets: ' + workbook.SheetNames.join(', '));
+                    
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { raw: false, dateNF: 'mm/dd/yyyy' });
+                    
+                    showDebug('Rows found: ' + jsonData.length);
+                    
+                    if (jsonData.length === 0) {
+                        throw new Error('No data found in the file.');
+                    }
+                    
+                    const requiredColumns = ['Opportunity Owner', 'Expected Close Date', 'Probability (%)', 'Annual Contract Value (ACV)', 'Amount', 'Deal Type'];
+                    const firstRow = jsonData[0];
+                    const missingColumns = requiredColumns.filter(col => !(col in firstRow));
+                    
+                    if (missingColumns.length > 0) {
+                        throw new Error('Missing required columns: ' + missingColumns.join(', '));
+                    }
+                    
+                    showDebug('✓ All required columns found');
+                    showDebug('Sample date: ' + jsonData[0]['Expected Close Date']);
+                    
+                    salesData = jsonData;
+                    populateFilters();
+                    loading.style.display = 'none';
+                    filters.style.display = 'flex';
+                    showSuccess('✓ File uploaded successfully! ' + jsonData.length + ' deals loaded.');
+                    
+                } catch (err) {
+                    loading.style.display = 'none';
+                    showError('Error processing file: ' + err.message);
+                    showDebug('ERROR: ' + err.stack);
+                }
+            };
+            
+            reader.onerror = (e) => {
+                loading.style.display = 'none';
+                showError('Error reading file');
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        function populateFilters() {
+            try {
+                const reps = [...new Set(salesData.map(d => d['Opportunity Owner']))].filter(Boolean).sort();
+                showDebug('Sales reps found: ' + reps.length);
+                repFilter.innerHTML = '<option value="">Select Rep</option>' + 
+                    reps.map(rep => `<option value="${rep}">${rep}</option>`).join('');
+                
+                const quarters = [...new Set(salesData.map(d => d['Fiscal Period']))].filter(Boolean).sort();
+                showDebug('Quarters found: ' + quarters.join(', '));
+                quarterFilter.innerHTML = '<option value="">Select Quarter</option>' + 
+                    quarters.map(q => `<option value="${q}">${q}</option>`).join('');
+            } catch (err) {
+                showError('Error populating filters: ' + err.message);
+            }
+        }
+        
+        quarterFilter.addEventListener('change', () => {
+            const quarter = quarterFilter.value;
+            if (!quarter) {
+                monthFilter.innerHTML = '<option value="">Select Month</option>';
+                return;
+            }
+            
+            const months = getMonthsForQuarter(quarter);
+            monthFilter.innerHTML = '<option value="">Select Month</option>' + 
+                months.map(m => `<option value="${m}">${m}</option>`).join('');
+        });
+        
+        function getMonthsForQuarter(quarter) {
+            const quarterMonths = {
+                'Q1-2025': ['January 2025', 'February 2025', 'March 2025'],
+                'Q1-2026': ['January 2026', 'February 2026', 'March 2026'],
+                'Q2-2025': ['April 2025', 'May 2025', 'June 2025'],
+                'Q2-2026': ['April 2026', 'May 2026', 'June 2026'],
+                'Q3-2025': ['July 2025', 'August 2025', 'September 2025'],
+                'Q3-2026': ['July 2026', 'August 2026', 'September 2026'],
+                'Q4-2025': ['October 2025', 'November 2025', 'December 2025'],
+                'Q4-2026': ['October 2026', 'November 2026', 'December 2026']
+            };
+            return quarterMonths[quarter] || [];
+        }
+        
+        monthFilter.addEventListener('change', () => {
+            if (monthFilter.value) {
+                generateReport();
+            }
+        });
+        
+        function parseDate(dateStr) {
+            if (!dateStr) return null;
+            
+            // Try parsing as string date
+            if (typeof dateStr === 'string') {
+                const parts = dateStr.split('/');
+                if (parts.length === 3) {
+                    let month = parseInt(parts[0]);
+                    let day = parseInt(parts[1]);
+                    let year = parseInt(parts[2]);
+                    
+                    // Fix 2-digit year (25 -> 2025, not 1925)
+                    if (year < 100) {
+                        year = year + 2000;
+                    }
+                    
+                    return new Date(year, month - 1, day);
+                }
+            }
+            
+            // Try parsing as Excel serial number
+            if (typeof dateStr === 'number') {
+                return excelDateToJSDate(dateStr);
+            }
+            
+            // Try direct Date object
+            const date = new Date(dateStr);
+            if (!isNaN(date.getTime())) {
+                return date;
+            }
+            
+            return null;
+        }
+        
+        function getMonthYear(date) {
+            if (!date || isNaN(date.getTime())) return null;
+            const months = ['January', 'February', 'March', 'April', 'May', 'June',
+                          'July', 'August', 'September', 'October', 'November', 'December'];
+            return `${months[date.getMonth()]} ${date.getFullYear()}`;
+        }
+        
+        function generateReport() {
+            try {
+                const rep = repFilter.value;
+                const month = monthFilter.value;
+                
+                if (!month) {
+                    showError('Please select a month');
+                    return;
+                }
+                
+                showDebug('Generating report for: ' + (rep || 'All Reps') + ' - ' + month);
+                
+                const filtered = salesData.filter(d => {
+                    const closeDate = parseDate(d['Expected Close Date']);
+                    const monthYear = getMonthYear(closeDate);
+                    const matchesRep = !rep || d['Opportunity Owner'] === rep;
+                    const matchesMonth = monthYear === month;
+                    
+                    if (matchesRep && closeDate) {
+                        showDebug(`Deal: ${d['Account Name']}, Date: ${d['Expected Close Date']}, Parsed: ${monthYear}, Match: ${matchesMonth}`);
+                    }
+                    
+                    return matchesRep && matchesMonth;
+                });
+                
+                showDebug('Deals found for period: ' + filtered.length);
+                
+                if (filtered.length === 0) {
+                    showError('No deals found for the selected period. Check the debug log above to see date parsing.');
+                    return;
+                }
+                
+                const analysis = analyzeDeals(filtered);
+                displayResults(analysis, rep || 'All Reps', month);
+            } catch (err) {
+                showError('Error generating report: ' + err.message);
+                showDebug('ERROR: ' + err.stack);
+            }
+        }
+        
+        function analyzeDeals(deals) {
+            const categories = {
+                won: { mrr: 0, ot: 0, deals: [] },
+                commit: { mrr: 0, ot: 0, deals: [] },
+                bestCase: { mrr: 0, ot: 0, deals: [] },
+                longshot: { mrr: 0, ot: 0, deals: [] }
+            };
+            
+            deals.forEach(deal => {
+                const prob = parseFloat(deal['Probability (%)']) || 0;
+                const acv = parseFloat(deal['Annual Contract Value (ACV)']) || 0;
+                const amount = parseFloat(deal['Amount']) || 0;
+                const dealType = (deal['Deal Type'] || '').toString();
+                const accountName = deal['Account Name'] || '';
+                
+                const isOneTime = dealType.toLowerCase().includes('one time');
+                const isPeriodical = dealType.toLowerCase().includes('periodical');
+                const isRecurring = !isOneTime && (dealType.toLowerCase().includes('monthly') || 
+                                                   dealType.toLowerCase().includes('subscription') ||
+                                                   dealType.toLowerCase().includes('payg') ||
+                                                   isPeriodical);
+                
+                let mrr = 0;
+                let ot = 0;
+                
+                if (isOneTime) {
+                    ot = amount;
+                } else if (isRecurring || isPeriodical) {
+                    mrr = acv / 12;
+                } else {
+                    mrr = amount;
+                }
+                
+                const dealInfo = {
+                    account: accountName,
+                    mrr: mrr,
+                    ot: ot,
+                    prob: prob
+                };
+                
+                if (prob === 100) {
+                    categories.won.mrr += mrr;
+                    categories.won.ot += ot;
+                    categories.won.deals.push(dealInfo);
+                } else if (prob >= 75) {
+                    categories.commit.mrr += mrr;
+                    categories.commit.ot += ot;
+                    categories.commit.deals.push(dealInfo);
+                } else if (prob >= 50) {
+                    categories.bestCase.mrr += mrr;
+                    categories.bestCase.ot += ot;
+                    categories.bestCase.deals.push(dealInfo);
+                } else if (prob >= 10) {
+                    categories.longshot.mrr += mrr;
+                    categories.longshot.ot += ot;
+                    categories.longshot.deals.push(dealInfo);
+                }
+            });
+            
+            // Best Case includes Commit
+            categories.bestCase.mrr += categories.commit.mrr;
+            categories.bestCase.ot += categories.commit.ot;
+            
+            // Longshot includes Best Case and Commit
+            categories.longshot.mrr += categories.bestCase.mrr;
+            categories.longshot.ot += categories.bestCase.ot;
+            
+            return categories;
+        }
+        
+        function formatCurrency(amount) {
+            return '$' + Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+        
+        function displayResults(analysis, rep, month) {
+            const copyText = `${rep}\t$${Math.round(analysis.won.mrr)}\t$${Math.round(analysis.won.ot)}\t$${Math.round(analysis.commit.mrr)}\t$${Math.round(analysis.commit.ot)}\t$${Math.round(analysis.bestCase.mrr)}\t$${Math.round(analysis.bestCase.ot)}\t$${Math.round(analysis.longshot.mrr)}\t$${Math.round(analysis.longshot.ot)}`;
+            
+            results.innerHTML = `
+                <div class="results-card">
+                    <h3>📈 ${month} - ${rep}</h3>
+                    
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <h4>Closed-Won MRR</h4>
+                            <div class="amount">${formatCurrency(analysis.won.mrr)}</div>
+                        </div>
+                        <div class="summary-item">
+                            <h4>Closed-Won OT</h4>
+                            <div class="amount">${formatCurrency(analysis.won.ot)}</div>
+                        </div>
+                        <div class="summary-item">
+                            <h4>Commit MRR</h4>
+                            <div class="amount">${formatCurrency(analysis.commit.mrr)}</div>
+                        </div>
+                        <div class="summary-item">
+                            <h4>Commit OT</h4>
+                            <div class="amount">${formatCurrency(analysis.commit.ot)}</div>
+                        </div>
+                        <div class="summary-item">
+                            <h4>Best Case MRR</h4>
+                            <div class="amount">${formatCurrency(analysis.bestCase.mrr)}</div>
+                        </div>
+                        <div class="summary-item">
+                            <h4>Best Case OT</h4>
+                            <div class="amount">${formatCurrency(analysis.bestCase.ot)}</div>
+                        </div>
+                        <div class="summary-item">
+                            <h4>Longshot MRR</h4>
+                            <div class="amount">${formatCurrency(analysis.longshot.mrr)}</div>
+                        </div>
+                        <div class="summary-item">
+                            <h4>Longshot OT</h4>
+                            <div class="amount">${formatCurrency(analysis.longshot.ot)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="copy-section">
+                        <h4>📋 Copy for Spreadsheet</h4>
+                        <div class="copy-box">${copyText}</div>
+                        <button class="copy-btn" onclick="copyToClipboard(\`${copyText}\`)">Copy to Clipboard</button>
+                    </div>
+                    
+                    <div class="comments-section">
+                        <h4>💬 Comments</h4>
+                        ${generateComments(analysis)}
+                    </div>
+                </div>
+            `;
+            
+            results.style.display = 'block';
+            debug.style.display = 'none';
+        }
+        
+        function generateComments(analysis) {
+            let html = '';
+            
+            const sections = [
+                { title: 'Commit MRR', data: analysis.commit, type: 'mrr', minProb: 75 },
+                { title: 'Commit OT', data: analysis.commit, type: 'ot', minProb: 75 },
+                { title: 'Best Case MRR', data: analysis.bestCase, type: 'mrr', minProb: 50, maxProb: 74 },
+                { title: 'Best Case OT', data: analysis.bestCase, type: 'ot', minProb: 50, maxProb: 74 },
+                { title: 'Longshot MRR', data: analysis.longshot, type: 'mrr', minProb: 10, maxProb: 49 },
+                { title: 'Longshot OT', data: analysis.longshot, type: 'ot', minProb: 10, maxProb: 49 }
+            ];
+            
+            sections.forEach(section => {
+                const deals = section.data.deals.filter(d => {
+                    const matchesProb = d.prob >= section.minProb && (!section.maxProb || d.prob <= section.maxProb);
+                    const hasAmount = section.type === 'mrr' ? d.mrr > 0 : d.ot > 0;
+                    return matchesProb && hasAmount;
+                });
+                
+                if (deals.length > 0) {
+                    const comments = deals.map(d => {
+                        const amount = section.type === 'mrr' ? d.mrr : d.ot;
+                        return `${d.account} ${formatCurrency(amount)}`;
+                    }).join(', ');
+                    
+                    html += `<div class="comment-list"><strong>${section.title} (${formatCurrency(section.data[section.type])}):</strong> ${comments}</div>`;
+                }
+            });
+            
+            return html || '<div class="comment-list">No deals in selected period</div>';
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✓ Copied to clipboard! You can now paste it into your spreadsheet.');
+            }).catch(err => {
+                alert('Failed to copy. Please select and copy the text manually.');
+            });
+        }
+    </script>
+</body>
+</html>
